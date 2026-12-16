@@ -26,6 +26,24 @@ const fmtCr = (v) => {
   if (abs >= 1000) return `₹${(v / 1000).toFixed(1)}K Cr`;
   return `₹${v.toLocaleString('en-IN')} Cr`;
 };
+// TradingView uses "_" for "&" and "-" in NSE symbols (M&M -> NSE:M_M, BAJAJ-AUTO -> NSE:BAJAJ_AUTO).
+const tvUrl = (sym) =>
+  `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(`NSE:${sym.replace(/[&-]/g, '_')}`)}&interval=1M`;
+const openTv = (sym) => window.open(tvUrl(sym), '_blank', 'noopener,noreferrer');
+
+const TickerLink = ({ symbol }) => (
+  <a
+    href={tvUrl(symbol)}
+    target="_blank"
+    rel="noopener noreferrer"
+    onClick={(e) => e.stopPropagation()}
+    title={`Open ${symbol} monthly chart on TradingView`}
+    className="font-mono font-bold text-indigo-400 hover:underline"
+  >
+    {symbol}
+  </a>
+);
+
 const fmtPct = (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}%`;
 const pctCls = (v) => (v >= 0 ? 'text-emerald-400' : 'text-rose-400');
 
@@ -107,8 +125,8 @@ export default function SectorAnalysis({ dark, card, subText, inputCls, onOpenSt
         <Info className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
         <p className={subText}>
           <span className="font-semibold text-amber-400">Static snapshot · {SNAPSHOT_DATE}.</span> India (NSE) only. Market caps, sector
-          returns and FII/DII flows are approximate, hand-maintained figures for relative comparison, not live quotes. Click any stock to
-          open its live research drawer. Edit <code className="font-mono">src/sectorData.js</code> to update.
+          returns and FII/DII flows are approximate, hand-maintained figures for relative comparison, not live quotes. Click a ticker to open its
+          monthly TradingView chart, or the rest of a row for the research drawer. Edit <code className="font-mono">src/sectorData.js</code> to update.
         </p>
       </div>
 
@@ -138,9 +156,7 @@ export default function SectorAnalysis({ dark, card, subText, inputCls, onOpenSt
             Led by{' '}
             {leader.stocks.slice(0, 3).map((st, i) => (
               <span key={st.symbol}>
-                <button type="button" onClick={() => onOpenStock(st.symbol)} className="font-mono font-semibold text-indigo-400 hover:underline">
-                  {st.symbol}
-                </button>
+                <TickerLink symbol={st.symbol} />
                 {i < 2 ? ', ' : ''}
               </span>
             ))}
@@ -340,7 +356,7 @@ export default function SectorAnalysis({ dark, card, subText, inputCls, onOpenSt
                   cursor={{ fill: dark ? 'rgba(148,163,184,0.08)' : 'rgba(15,23,42,0.05)' }}
                   formatter={(v, n, p) => [`${v}%  (${fmtCr(p.payload.mcap)})`, 'Sector weight']}
                 />
-                <Bar dataKey="weight" fill="#06b6d4" radius={[0, 4, 4, 0]} onClick={(d) => onOpenStock(d.name)} cursor="pointer" />
+                <Bar dataKey="weight" fill="#06b6d4" radius={[0, 4, 4, 0]} onClick={(d) => openTv(d.name)} cursor="pointer" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -364,8 +380,8 @@ export default function SectorAnalysis({ dark, card, subText, inputCls, onOpenSt
                     className={`border-t cursor-pointer ${dark ? 'border-slate-800 hover:bg-slate-800/60' : 'border-slate-100 hover:bg-slate-50'}`}
                   >
                     <td className={`px-2 py-1.5 font-mono ${subText}`}>{i + 1}</td>
-                    <td className="px-2 py-1.5 font-mono font-bold text-indigo-400 whitespace-nowrap">
-                      {st.symbol}
+                    <td className="px-2 py-1.5 whitespace-nowrap">
+                      <TickerLink symbol={st.symbol} />
                       {st.nifty50 && <span className="ml-1.5 px-1 py-0.5 rounded text-[9px] bg-amber-500/15 text-amber-400">N50</span>}
                     </td>
                     <td className="px-2 py-1.5">{st.name}</td>
@@ -439,8 +455,8 @@ export default function SectorAnalysis({ dark, card, subText, inputCls, onOpenSt
                   onClick={() => onOpenStock(st.symbol)}
                   className={`border-t cursor-pointer ${dark ? 'border-slate-800 hover:bg-slate-800/60' : 'border-slate-100 hover:bg-slate-50'}`}
                 >
-                  <td className="px-3 py-1.5 font-mono font-bold text-indigo-400 whitespace-nowrap">
-                    {st.symbol}
+                  <td className="px-3 py-1.5 whitespace-nowrap">
+                    <TickerLink symbol={st.symbol} />
                     {st.nifty50 && <span className="ml-1.5 px-1 py-0.5 rounded text-[9px] bg-amber-500/15 text-amber-400">N50</span>}
                   </td>
                   <td className="px-3 py-1.5">{st.name}</td>
