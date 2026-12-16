@@ -39,6 +39,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import SectorAnalysis from './SectorAnalysis';
 
 // --- Sample Multi-Timeframe Market Data (Matches Python yfinance JSON Schema) ---
 const INITIAL_DATASETS = {
@@ -1050,6 +1051,7 @@ function getPatternBadgeClass(pattern, dark) {
 export default function App() {
   const [dark, setDark] = useState(true);
   const [market, setMarket] = useState('IN');
+  const [view, setView] = useState('scanner'); // 'scanner' | 'sectors'
   const [mode, setMode] = useState('LIVE'); // 'EOD' | 'LIVE' (Auto-Refresh)
   const [liveRunning, setLiveRunning] = useState(true);
   const [refreshIntervalSec, setRefreshIntervalSec] = useState(60); // 60s, 300s, 900s, or 3s demo
@@ -2116,6 +2118,40 @@ export default function App() {
       </header>
 
       <div className="max-w-[1600px] mx-auto px-3 sm:px-5 py-4 space-y-4">
+        {/* View Tabs */}
+        <nav className={`flex items-center gap-1 border-b ${dark ? 'border-slate-800' : 'border-slate-200'}`}>
+          {[
+            { id: 'scanner', label: 'Scanner', icon: SlidersHorizontal },
+            { id: 'sectors', label: 'Sector Analysis (India)', icon: BarChart3 },
+          ].map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setView(id)}
+              className={`px-3.5 py-2 -mb-px border-b-2 text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                view === id
+                  ? 'border-indigo-500 text-indigo-400'
+                  : `border-transparent ${subText} ${dark ? 'hover:text-slate-200' : 'hover:text-slate-900'}`
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        {view === 'sectors' && (
+          <SectorAnalysis
+            dark={dark}
+            card={card}
+            subText={subText}
+            inputCls={inputCls}
+            onOpenStock={(sym) => fetchDeepStockDetail(sym, 'IN')}
+          />
+        )}
+
+        {view === 'scanner' && (
+        <>
         {/* Benchmark Pulse Bar */}
         <section className={`rounded-2xl border p-3.5 flex flex-wrap items-center justify-between gap-4 ${card}`}>
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
@@ -2826,6 +2862,8 @@ export default function App() {
             </div>
           </main>
         </div>
+        </>
+        )}
       </div>
 
       {/* Slide-Over Deep Stock Research Drawer (Any Ticker) */}
